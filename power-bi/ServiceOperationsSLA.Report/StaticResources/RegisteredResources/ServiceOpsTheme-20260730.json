@@ -1,0 +1,45 @@
+{
+  "name": "ServiceOpsTheme-20260730.json",
+  "dataColors": [
+    "#1E5AA8",
+    "#F28E2B",
+    "#0F766E",
+    "#C2413B",
+    "#7C5CFC",
+    "#59A14F",
+    "#EDC948",
+    "#4E79A7"
+  ],
+  "good": "#217346",
+  "neutral": "#F59E0B",
+  "bad": "#C2413B",
+  "maximum": "#1E5AA8",
+  "center": "#F59E0B",
+  "minimum": "#EAF2FB",
+  "null": "#B8C2CC",
+  "foreground": "#0B1F33",
+  "background": "#FFFFFF",
+  "tableAccent": "#1E5AA8",
+  "textClasses": {
+    "callout": {
+      "fontSize": 22,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0B1F33"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0B1F33"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0B1F33"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#243447"
+    }
+  }
+}

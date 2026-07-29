@@ -1,0 +1,136 @@
+table 'Billing Drivers'
+
+	/// Opened cases for the selected Billing case type.
+	measure 'Driver Cases' = SUM('Billing Drivers'[Cases])
+		formatString: #,##0
+
+	/// Open cases for the selected Billing case type.
+	measure 'Driver Open Cases' = SUM('Billing Drivers'[Open Cases])
+		formatString: #,##0
+
+	/// Overdue open cases for the selected Billing case type.
+	measure 'Driver Overdue Cases' = SUM('Billing Drivers'[Overdue Open Cases])
+		formatString: #,##0
+
+	/// Case-weighted Billing driver resolution SLA compliance.
+	measure 'Driver Resolution SLA %' = DIVIDE(SUMX('Billing Drivers', 'Billing Drivers'[Resolution SLA Rate] * 'Billing Drivers'[Cases]), SUM('Billing Drivers'[Cases]))
+		formatString: 0.0%
+
+	/// Case-weighted Billing driver reopen rate.
+	measure 'Driver Reopen Rate %' = DIVIDE(SUMX('Billing Drivers', 'Billing Drivers'[Reopen Rate] * 'Billing Drivers'[Cases]), SUM('Billing Drivers'[Cases]))
+		formatString: 0.0%
+
+	/// Selected Billing driver p90 active resolution hours.
+	measure 'Driver P90 Hours' = MAX('Billing Drivers'[P90 Resolution Hours])
+		formatString: #,##0.0
+
+	/// Commercial SLA exposure for selected Billing case types.
+	measure 'Driver Commercial Exposure' = SUM('Billing Drivers'[Commercial Exposure NZD])
+		formatString: NZ$ #,##0
+
+	/// Overdue Payment Verification cases in Billing Operations.
+	measure 'Payment Verification Overdue' = CALCULATE([Driver Overdue Cases], 'Billing Drivers'[Case Type] = "Payment Verification")
+		formatString: #,##0
+
+	/// Resolution SLA compliance for Payment Verification.
+	measure 'Payment Verification Resolution SLA %' = CALCULATE([Driver Resolution SLA %], 'Billing Drivers'[Case Type] = "Payment Verification")
+		formatString: 0.0%
+
+	/// Reopen rate for Payment Verification.
+	measure 'Payment Verification Reopen Rate %' = CALCULATE([Driver Reopen Rate %], 'Billing Drivers'[Case Type] = "Payment Verification")
+		formatString: 0.0%
+
+	/// Commercial SLA exposure for Payment Verification.
+	measure 'Payment Verification Exposure' = CALCULATE([Driver Commercial Exposure], 'Billing Drivers'[Case Type] = "Payment Verification")
+		formatString: NZ$ #,##0
+
+	column 'Team ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+
+	column Team
+		dataType: string
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column 'Case Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: case_type
+
+	column Cases
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cases
+
+	column 'Open Cases'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: open_cases
+
+	column 'Overdue Open Cases'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: overdue_open_cases
+
+	column 'Response SLA Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: response_sla_compliance
+
+	column 'Resolution SLA Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: resolution_sla_compliance
+
+	column 'Reopen Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: reopen_rate
+
+	column 'Handoff Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: handoff_rate
+
+	column 'Stalled Process Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: stalled_process_rate
+
+	column 'Median Resolution Hours'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: median_resolution_hours
+
+	column 'P90 Resolution Hours'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: p90_resolution_hours
+
+	column 'Resolved Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: resolved_credit_exposure_nzd
+
+	column 'Potential Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: potential_credit_exposure_nzd
+
+	column 'Commercial Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: commercial_exposure_nzd
+
+	partition 'Billing Drivers' = m
+		mode: import
+		source =
+			let
+				EmbeddedCsv = Binary.FromText("dGVhbV9pZCx0ZWFtX25hbWUsY2FzZV90eXBlLGNhc2VzLG9wZW5fY2FzZXMsb3ZlcmR1ZV9vcGVuX2Nhc2VzLHJlc3BvbnNlX3NsYV9jb21wbGlhbmNlLHJlc29sdXRpb25fc2xhX2NvbXBsaWFuY2UscmVvcGVuX3JhdGUsaGFuZG9mZl9yYXRlLHN0YWxsZWRfcHJvY2Vzc19yYXRlLG1lZGlhbl9yZXNvbHV0aW9uX2hvdXJzLHA5MF9yZXNvbHV0aW9uX2hvdXJzLHJlc29sdmVkX2NyZWRpdF9leHBvc3VyZV9uemQscG90ZW50aWFsX2NyZWRpdF9leHBvc3VyZV9uemQsY29tbWVyY2lhbF9leHBvc3VyZV9uemQKMixCaWxsaW5nIE9wZXJhdGlvbnMsQmlsbGluZyBRdWVyeSwxODAwLDM4LDEsMC45NjYxMTExMTExMTExMTExLDAuOTU5NzA0ODgwODE3MjUzMSwwLjA0NSwwLjE1Nzc3Nzc3Nzc3Nzc3Nzc3LDAuMCwxOC41OTE2NjY2NjY2NjY2NjUsNDIuNzgwMDAwMDAwMDAwMDE1LDI1NTUwLDc1MCwyNjMwMAoyLEJpbGxpbmcgT3BlcmF0aW9ucyxQYXltZW50IFZlcmlmaWNhdGlvbiwxODg2LDIyNCwxNzIsMC44NTczNzAwOTU0NDAwODQ4LDAuNTEwODMwMzI0OTA5NzQ3MywwLjIyMjE2MzMwODU4OTYwNzY0LDAuMTYwMTI3MjUzNDQ2NDQ3NTIsMC4yMjkwNTYyMDM2MDU1MTQzMiw4Ny4wMzMzMzMzMzMzMzMzMyw2NzIuNjkxNjY2NjY2NjY2NywxMjc3MjUsMjA2MjUsMTQ4MzUwCg==", BinaryEncoding.Base64),
+				ParsedCsv = Csv.Document(EmbeddedCsv, [Delimiter=",", Columns=16, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(ParsedCsv, [PromoteAllScalars=true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"team_id", Int64.Type},{"team_name", type text},{"case_type", type text},{"cases", Int64.Type},{"open_cases", Int64.Type},{"overdue_open_cases", Int64.Type},{"response_sla_compliance", type number},{"resolution_sla_compliance", type number},{"reopen_rate", type number},{"handoff_rate", type number},{"stalled_process_rate", type number},{"median_resolution_hours", type number},{"p90_resolution_hours", type number},{"resolved_credit_exposure_nzd", Int64.Type},{"potential_credit_exposure_nzd", Int64.Type},{"commercial_exposure_nzd", Int64.Type}}, "en-NZ")
+			in
+				TypedColumns

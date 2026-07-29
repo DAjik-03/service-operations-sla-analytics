@@ -1,0 +1,13 @@
+{
+  "version": "2.0",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "config": {
+    "version": "2.0",
+    "logicalId": "8a0e1ef1-8c5c-4505-b77e-8cd2f5d9ebd6"
+  },
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Service Operations SLA Analytics",
+    "description": "Portable semantic model backed by validated synthetic service-operations reporting snapshots."
+  }
+}

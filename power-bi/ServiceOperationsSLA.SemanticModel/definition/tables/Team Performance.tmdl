@@ -1,0 +1,136 @@
+table 'Team Performance'
+
+	/// Open cases at the latest daily snapshot.
+	measure 'Open Backlog' = SUM('Team Performance'[Open Backlog])
+		formatString: #,##0
+
+	/// Open cases beyond their active resolution target.
+	measure 'Overdue Backlog' = SUM('Team Performance'[Overdue Backlog])
+		formatString: #,##0
+
+	/// Resolved and potential SLA service-credit exposure.
+	measure 'Commercial Exposure' = SUM('Team Performance'[Commercial Exposure NZD])
+		formatString: NZ$ #,##0
+
+	/// Case-weighted first human response SLA compliance.
+	measure 'Response SLA %' = DIVIDE(SUMX('Team Performance', 'Team Performance'[Response SLA Rate] * 'Team Performance'[New Cases]), SUM('Team Performance'[New Cases]))
+		formatString: 0.0%
+
+	/// Case-weighted resolution SLA compliance.
+	measure 'Resolution SLA %' = DIVIDE(SUMX('Team Performance', 'Team Performance'[Resolution SLA Rate] * 'Team Performance'[Resolved Cases]), SUM('Team Performance'[Resolved Cases]))
+		formatString: 0.0%
+
+	/// Case-weighted share of opened cases that reopened.
+	measure 'Reopen Rate %' = DIVIDE(SUMX('Team Performance', 'Team Performance'[Reopen Rate] * 'Team Performance'[New Cases]), SUM('Team Performance'[New Cases]))
+		formatString: 0.0%
+
+	/// Open backlog measure used for team comparisons.
+	measure 'Open Backlog by Team' = SUM('Team Performance'[Open Backlog])
+		formatString: #,##0
+
+	/// Overdue backlog measure used for team comparisons.
+	measure 'Overdue Backlog by Team' = SUM('Team Performance'[Overdue Backlog])
+		formatString: #,##0
+
+	/// Current open backlog for Billing Operations.
+	measure 'Billing Open Backlog' = CALCULATE([Open Backlog], 'Team Performance'[Team] = "Billing Operations")
+		formatString: #,##0
+
+	/// Current overdue backlog for Billing Operations.
+	measure 'Billing Overdue Backlog' = CALCULATE([Overdue Backlog], 'Team Performance'[Team] = "Billing Operations")
+		formatString: #,##0
+
+	/// Current resolution SLA compliance for Billing Operations.
+	measure 'Billing Resolution SLA %' = CALCULATE([Resolution SLA %], 'Team Performance'[Team] = "Billing Operations")
+		formatString: 0.0%
+
+	column 'Team ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+
+	column Team
+		dataType: string
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column 'New Cases'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: new_cases
+
+	column 'Resolved Cases'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: resolved_cases
+
+	column 'Response SLA Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: response_sla_compliance
+
+	column 'Resolution SLA Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: resolution_sla_compliance
+
+	column 'Median Resolution Hours'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: median_resolution_hours
+
+	column 'P90 Resolution Hours'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: p90_resolution_hours
+
+	column 'Reopen Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: reopen_rate
+
+	column 'Handoff Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: handoff_rate
+
+	column 'Open Backlog'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: open_backlog
+
+	column 'Overdue Backlog'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: overdue_backlog
+
+	column 'Resolved Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: resolved_credit_exposure_nzd
+
+	column 'Potential Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: potential_credit_exposure_nzd
+
+	column 'Average CSAT'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: average_csat
+
+	column 'Commercial Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: commercial_exposure_nzd
+
+	partition 'Team Performance' = m
+		mode: import
+		source =
+			let
+				EmbeddedCsv = Binary.FromText("dGVhbV9pZCx0ZWFtX25hbWUsbmV3X2Nhc2VzLHJlc29sdmVkX2Nhc2VzLHJlc3BvbnNlX3NsYV9jb21wbGlhbmNlLHJlc29sdXRpb25fc2xhX2NvbXBsaWFuY2UsbWVkaWFuX3Jlc29sdXRpb25faG91cnMscDkwX3Jlc29sdXRpb25faG91cnMscmVvcGVuX3JhdGUsaGFuZG9mZl9yYXRlLG9wZW5fYmFja2xvZyxvdmVyZHVlX2JhY2tsb2cscmVzb2x2ZWRfY3JlZGl0X2V4cG9zdXJlX256ZCxwb3RlbnRpYWxfY3JlZGl0X2V4cG9zdXJlX256ZCxhdmVyYWdlX2NzYXQsY29tbWVyY2lhbF9leHBvc3VyZV9uemQKMSxDdXN0b21lciBDYXJlLDMxMDMsMzEwOSwwLjk3OTY5NzA2NzM1NDE3MzQsMC45OTIyODA0NzYwMzczMTExLDYuMDY2NjY2NjY2NjY2NjY2LDE3LjczMzMzMzMzMzMzMzMzNCwwLjA0MzUwNjI4NDI0MTA1NzA0LDAuMTUzMzk5OTM1NTQ2MjQ1NTYsMjIsMCwxMDYyNSwwLDQuNDU3MjE3ODQ3NzY5MDI5LDEwNjI1CjIsQmlsbGluZyBPcGVyYXRpb25zLDM2ODYsMzY5NiwwLjkxMDQ3MjA1NjQyOTczNDIsMC43MDM0NjMyMDM0NjMyMDM1LDQwLjAxNjY2NjY2NjY2NjY2Niw1MDAuNDY2NjY2NjY2NjY2NjQsMC4xMzU2NDgzOTkzNDg4ODc2NywwLjE1ODk3OTkyNDAzNjg5NjM3LDI2MiwxNzMsMTc5MDc1LDIxMzc1LDQuMTk5NDcyNzU5MjI2NzE0LDIwMDQ1MAozLFRlY2huaWNhbCBSZXNvbHV0aW9uLDI5MTAsMjg5NiwwLjk1MDg1OTEwNjUyOTIwOTYsMC43NDcyMzc1NjkwNjA3NzM0LDM0LjA2NjY2NjY2NjY2NjY3LDk3LjE1LDAuMDYyODg2NTk3OTM4MTQ0MzMsMC4yMDQ0NjczNTM5NTE4OTAwMyw4MSwxMywxODM3NzUsNDUyNSw0LjI0MzI3MzU0MjYwMDg5NywxODgzMDAKNCxDdXN0b21lciBPbmJvYXJkaW5nLDE1MjEsMTUyNywwLjk1MzMyMDE4NDA4OTQxNDksMC42NzkxMDkzNjQ3Njc1MTgsNTcuNDgzMzMzMzMzMzMzMzM0LDE0Ni4xOTAwMDAwMDAwMDAwMywwLjA4MjE4Mjc3NDQ5MDQ2Njc5LDAuMTkyNjM2NDIzNDA1NjU0MTgsNTIsOSw5MTcwMCw5MjUsNC4yMzMzMzMzMzMzMzMzMzMsOTI2MjUK", BinaryEncoding.Base64),
+				ParsedCsv = Csv.Document(EmbeddedCsv, [Delimiter=",", Columns=16, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(ParsedCsv, [PromoteAllScalars=true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"team_id", Int64.Type},{"team_name", type text},{"new_cases", Int64.Type},{"resolved_cases", Int64.Type},{"response_sla_compliance", type number},{"resolution_sla_compliance", type number},{"median_resolution_hours", type number},{"p90_resolution_hours", type number},{"reopen_rate", type number},{"handoff_rate", type number},{"open_backlog", Int64.Type},{"overdue_backlog", Int64.Type},{"resolved_credit_exposure_nzd", Int64.Type},{"potential_credit_exposure_nzd", Int64.Type},{"average_csat", type number},{"commercial_exposure_nzd", Int64.Type}}, "en-NZ")
+			in
+				TypedColumns

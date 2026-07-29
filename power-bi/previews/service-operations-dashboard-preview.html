@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Service Operations & SLA Performance Analytics — Preview</title>
+  <style>
+    :root {
+      --bg:#edf2f7; --surface:#ffffff; --ink:#0b1f33; --muted:#617184;
+      --blue:#1e5aa8; --teal:#0f766e; --amber:#f59e0b; --red:#c2413b;
+      --border:#dbe3ec; --shadow:0 8px 24px rgba(11,31,51,.08);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#dce4ed; font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); }
+    .page {
+      width:1280px; height:720px; margin:24px auto; padding:28px 32px 24px;
+      background:linear-gradient(135deg,#f8fafc 0%,var(--bg) 100%); overflow:hidden;
+      position:relative;
+    }
+    header { height:58px; display:flex; align-items:flex-start; justify-content:space-between; }
+    h1 { font-size:25px; line-height:1.05; margin:0 0 7px; letter-spacing:-.4px; }
+    .subtitle { color:var(--muted); font-size:12px; }
+    .badge { background:#e7f0fb; color:var(--blue); border:1px solid #c9dbf1; padding:7px 11px; border-radius:999px; font-size:11px; font-weight:700; }
+    .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:10px 0 14px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow); min-height:92px; }
+    .kpi .label { color:var(--muted); font-size:11px; font-weight:650; text-transform:uppercase; letter-spacing:.35px; }
+    .kpi .value { font-size:28px; font-weight:750; margin-top:6px; letter-spacing:-.8px; }
+    .kpi .context { color:var(--muted); font-size:10px; margin-top:2px; }
+    .kpi.bad .value { color:var(--red); } .kpi.warn .value { color:#a85f00; }
+    .layout { display:grid; grid-template-columns:1.38fr 1fr; gap:14px; height:472px; }
+    .stack { display:grid; grid-template-rows:246px 212px; gap:14px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:15px 17px; box-shadow:var(--shadow); overflow:hidden; }
+    .card h2 { font-size:14px; margin:0 0 2px; }
+    .card .caption { color:var(--muted); font-size:10.5px; margin-bottom:8px; }
+    svg { width:100%; height:210px; }
+    .grid { stroke:#e5ebf2; stroke-width:1; }
+    .axis { fill:#77889a; font-size:10px; }
+    .legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:-5px; font-size:10px; color:#536476; }
+    .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:4px; }
+    .bar-row { margin:11px 0; }
+    .bar-label { display:flex; justify-content:space-between; font-size:10.5px; margin-bottom:4px; }
+    .bar-track { height:12px; background:#edf1f5; border-radius:6px; position:relative; overflow:hidden; }
+    .bar-total,.bar-overdue { position:absolute; left:0; top:0; height:100%; border-radius:6px; }
+    .bar-total { background:#b8cee8; } .bar-overdue { background:var(--red); }
+    .bar-note { color:var(--muted); font-size:9px; margin-top:2px; }
+    table { width:100%; border-collapse:collapse; font-size:10px; }
+    th { color:var(--muted); text-align:right; font-weight:650; padding:7px 5px; border-bottom:1px solid var(--border); }
+    th:first-child,td:first-child { text-align:left; }
+    td { text-align:right; padding:8px 5px; border-bottom:1px solid #edf1f5; }
+    tr.alert td { background:#fff5f3; } tr:last-child td { border-bottom:0; }
+    .decision { border-left:5px solid var(--red); padding-left:14px; }
+    .decision strong { display:block; font-size:16px; line-height:1.25; margin:5px 0 8px; }
+    .decision p { margin:0; color:#45576a; font-size:11px; line-height:1.5; }
+    .decision .action { margin-top:10px; padding:9px 11px; background:#f1f6fb; border-radius:8px; color:var(--ink); font-weight:650; }
+    .page-two-grid { display:grid; grid-template-columns:.92fr 1.18fr; gap:14px; height:472px; }
+    .left-two { display:grid; grid-template-rows:214px 244px; gap:14px; }
+    .right-two { display:grid; grid-template-rows:194px 264px; gap:14px; }
+    .driver-bar-row { display:grid; grid-template-columns:150px 1fr 34px; gap:8px; align-items:center; margin:14px 0; font-size:11px; }
+    .driver-track { height:18px; background:#edf1f5; border-radius:5px; overflow:hidden; }
+    .driver-track span { display:block; height:100%; background:linear-gradient(90deg,#f59e0b,#c2413b); border-radius:5px; }
+    .rank { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #edf1f5; padding:8px 0; font-size:11px; }
+    .rank:last-child { border-bottom:0; }
+    .rank .big { font-size:19px; font-weight:750; color:var(--red); }
+    footer { position:absolute; bottom:7px; left:32px; right:32px; display:flex; justify-content:space-between; color:#78899a; font-size:9px; }
+  </style>
+</head>
+<body>
+  <section class="page" id="executive">
+    <header>
+      <div>
+        <h1>Service Operations & SLA Performance</h1>
+        <div class="subtitle">Executive overview · Apr–Jun 2026 · As at 30 Jun 2026</div>
+      </div>
+      <div class="badge">Power BI PBIR design preview · Synthetic data</div>
+    </header>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Open backlog</div><div class="value">417</div><div class="context">current cases</div></div>
+      <div class="kpi bad"><div class="label">Overdue backlog</div><div class="value">195</div><div class="context">46.8% of open</div></div>
+      <div class="kpi"><div class="label">Response SLA</div><div class="value">94.6%</div><div class="context">opened cases</div></div>
+      <div class="kpi warn"><div class="label">Resolution SLA</div><div class="value">79.1%</div><div class="context">closed cases</div></div>
+      <div class="kpi bad"><div class="label">Commercial exposure</div><div class="value">$492,000</div><div class="context">missed + overdue SLA</div></div>
+    </div>
+    <div class="layout">
+      <div class="card">
+        <h2>Ending backlog by team</h2>
+        <div class="caption">Billing backlog separates sharply from other teams in May–June.</div>
+        <svg viewBox="0 0 650 238" role="img" aria-label="Six-month ending backlog by team"><line x1="44" y1="200" x2="632" y2="200" class="grid"/><text x="36" y="204" text-anchor="end" class="axis">0</text><line x1="44" y1="153.5" x2="632" y2="153.5" class="grid"/><text x="36" y="157.5" text-anchor="end" class="axis">75</text><line x1="44" y1="107" x2="632" y2="107" class="grid"/><text x="36" y="111" text-anchor="end" class="axis">150</text><line x1="44" y1="60.5" x2="632" y2="60.5" class="grid"/><text x="36" y="64.5" text-anchor="end" class="axis">225</text><line x1="44" y1="14" x2="632" y2="14" class="grid"/><text x="36" y="18" text-anchor="end" class="axis">300</text><text x="44" y="226" text-anchor="middle" class="axis">01</text><text x="161.6" y="226" text-anchor="middle" class="axis">02</text><text x="279.2" y="226" text-anchor="middle" class="axis">03</text><text x="396.8" y="226" text-anchor="middle" class="axis">04</text><text x="514.4" y="226" text-anchor="middle" class="axis">05</text><text x="632" y="226" text-anchor="middle" class="axis">06</text><polyline points="44,188.84 161.6,190.7 279.2,182.64 396.8,180.78 514.4,191.32 632,186.36" fill="none" stroke="#1E5AA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="188.84" r="3" fill="#1E5AA8"/><circle cx="161.6" cy="190.7" r="3" fill="#1E5AA8"/><circle cx="279.2" cy="182.64" r="3" fill="#1E5AA8"/><circle cx="396.8" cy="180.78" r="3" fill="#1E5AA8"/><circle cx="514.4" cy="191.32" r="3" fill="#1E5AA8"/><circle cx="632" cy="186.36" r="3" fill="#1E5AA8"/><polyline points="44,177.68 161.6,56.16 279.2,31.360000000000014 396.8,25.78 514.4,48.72 632,37.56" fill="none" stroke="#C2413B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="177.68" r="3" fill="#C2413B"/><circle cx="161.6" cy="56.16" r="3" fill="#C2413B"/><circle cx="279.2" cy="31.360000000000014" r="3" fill="#C2413B"/><circle cx="396.8" cy="25.78" r="3" fill="#C2413B"/><circle cx="514.4" cy="48.72" r="3" fill="#C2413B"/><circle cx="632" cy="37.56" r="3" fill="#C2413B"/><polyline points="44,158.46 161.6,160.32 279.2,158.46 396.8,150.4 514.4,162.8 632,149.78" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="158.46" r="3" fill="#0F766E"/><circle cx="161.6" cy="160.32" r="3" fill="#0F766E"/><circle cx="279.2" cy="158.46" r="3" fill="#0F766E"/><circle cx="396.8" cy="150.4" r="3" fill="#0F766E"/><circle cx="514.4" cy="162.8" r="3" fill="#0F766E"/><circle cx="632" cy="149.78" r="3" fill="#0F766E"/><polyline points="44,166.52 161.6,155.98000000000002 279.2,164.04 396.8,167.76 514.4,168.38 632,167.76" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="166.52" r="3" fill="#F59E0B"/><circle cx="161.6" cy="155.98000000000002" r="3" fill="#F59E0B"/><circle cx="279.2" cy="164.04" r="3" fill="#F59E0B"/><circle cx="396.8" cy="167.76" r="3" fill="#F59E0B"/><circle cx="514.4" cy="168.38" r="3" fill="#F59E0B"/><circle cx="632" cy="167.76" r="3" fill="#F59E0B"/></svg>
+        <div class="legend"><span><i class="dot" style="background:#1E5AA8"></i>Customer Care</span><span><i class="dot" style="background:#C2413B"></i>Billing Operations</span><span><i class="dot" style="background:#0F766E"></i>Technical Resolution</span><span><i class="dot" style="background:#F59E0B"></i>Customer Onboarding</span></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Current backlog concentration</h2>
+          <div class="caption">Open cases with overdue portion highlighted.</div>
+
+        <div class="bar-row">
+          <div class="bar-label"><span>Customer Care</span><strong>22</strong></div>
+          <div class="bar-track">
+            <span class="bar-total" style="width:8.396946564885496%"></span>
+            <span class="bar-overdue" style="width:0%"></span>
+          </div>
+          <div class="bar-note">0 overdue</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Billing Operations</span><strong>262</strong></div>
+          <div class="bar-track">
+            <span class="bar-total" style="width:100%"></span>
+            <span class="bar-overdue" style="width:66.03053435114504%"></span>
+          </div>
+          <div class="bar-note">173 overdue</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Technical Resolution</span><strong>81</strong></div>
+          <div class="bar-track">
+            <span class="bar-total" style="width:30.916030534351147%"></span>
+            <span class="bar-overdue" style="width:4.961832061068702%"></span>
+          </div>
+          <div class="bar-note">13 overdue</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Customer Onboarding</span><strong>52</strong></div>
+          <div class="bar-track">
+            <span class="bar-total" style="width:19.84732824427481%"></span>
+            <span class="bar-overdue" style="width:3.435114503816794%"></span>
+          </div>
+          <div class="bar-note">9 overdue</div>
+        </div>
+        </div>
+        <div class="card">
+          <h2>Team performance · latest 3 months</h2>
+          <table>
+            <thead><tr><th>Team</th><th>Resp.</th><th>Resol.</th><th>Reopen</th><th>Exposure</th></tr></thead>
+            <tbody>
+              <tr class=""><td>Customer Care</td><td>98.0%</td><td>99.2%</td><td>4.4%</td><td>$10,625</td></tr><tr class="alert"><td>Billing Operations</td><td>91.0%</td><td>70.3%</td><td>13.6%</td><td>$200,450</td></tr><tr class=""><td>Technical Resolution</td><td>95.1%</td><td>74.7%</td><td>6.3%</td><td>$188,300</td></tr><tr class=""><td>Customer Onboarding</td><td>95.3%</td><td>67.9%</td><td>8.2%</td><td>$92,625</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <footer><span>Source: SQL Server reporting model outputs</span><span>Portfolio preview · PBIR report validated separately</span></footer>
+  </section>
+
+  <section class="page" id="billing">
+    <header>
+      <div>
+        <h1>Billing Operations · Root Cause</h1>
+        <div class="subtitle">Where is the backlog accumulating, and what should improve first?</div>
+      </div>
+      <div class="badge">Power BI PBIR design preview · Synthetic data</div>
+    </header>
+    <div class="kpis">
+      <div class="kpi bad"><div class="label">Billing overdue</div><div class="value">173</div><div class="context">66.0% of Billing backlog</div></div>
+      <div class="kpi bad"><div class="label">Resolution SLA</div><div class="value">70.3%</div><div class="context">Billing closed cases</div></div>
+      <div class="kpi warn"><div class="label">Reopen rate</div><div class="value">13.6%</div><div class="context">Billing opened cases</div></div>
+      <div class="kpi bad"><div class="label">P90 resolution</div><div class="value">500.5h</div><div class="context">active time</div></div>
+      <div class="kpi"><div class="label">Exposure</div><div class="value">$200,450</div><div class="context">Billing SLA exposure</div></div>
+    </div>
+    <div class="page-two-grid">
+      <div class="left-two">
+        <div class="card decision">
+          <h2>Decision</h2>
+          <strong>Fix Payment Verification controls before adding broad capacity.</strong>
+          <p>172 of 173 Billing overdue cases (99.4%) sit in one case type. High reopen and stalled-process rates point to workflow failure, not a uniform demand spike.</p>
+          <div class="action">First 4 weeks: aged-case triage, verification exception rules and single-owner routing. Reassess staffing only after control metrics move.</div>
+        </div>
+        <div class="card">
+          <h2>Billing overdue cases by case type</h2>
+          <div class="caption">Current snapshot · 30 Jun 2026</div>
+
+      <div class="driver-bar-row">
+        <div class="driver-name">Payment Verification</div>
+        <div class="driver-track"><span style="width:100%"></span></div>
+        <strong>172</strong>
+      </div>
+      <div class="driver-bar-row">
+        <div class="driver-name">Billing Query</div>
+        <div class="driver-track"><span style="width:0.5813953488372093%"></span></div>
+        <strong>1</strong>
+      </div>
+        </div>
+      </div>
+      <div class="right-two">
+        <div class="card">
+          <h2>Why Payment Verification is the priority</h2>
+          <div class="rank"><span>Share of Billing overdue backlog</span><span class="big">99.4%</span></div>
+          <div class="rank"><span>Resolution SLA compliance</span><strong>51.1%</strong></div>
+          <div class="rank"><span>Reopen rate</span><strong>22.2%</strong></div>
+          <div class="rank"><span>Stalled-process signal</span><strong>22.9%</strong></div>
+        </div>
+        <div class="card">
+          <h2>Billing driver evidence</h2>
+          <div class="caption">Latest 3 months; red row is the dominant intervention target.</div>
+          <table>
+            <thead><tr><th>Case type</th><th>Cases</th><th>Open</th><th>Overdue</th><th>Resol.</th><th>Reopen</th><th>P90 hrs</th><th>Exposure</th></tr></thead>
+            <tbody>
+              <tr class="alert"><td>Payment Verification</td><td>1,886</td><td>224</td><td>172</td><td>51.1%</td><td>22.2%</td><td>672.7</td><td>$148,350</td></tr><tr class=""><td>Billing Query</td><td>1,800</td><td>38</td><td>1</td><td>96.0%</td><td>4.5%</td><td>42.8</td><td>$26,300</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <footer><span>Source: SQL Server reporting model outputs</span><span>Recommendation is scenario-specific · synthetic portfolio data</span></footer>
+  </section>
+</body>
+</html>

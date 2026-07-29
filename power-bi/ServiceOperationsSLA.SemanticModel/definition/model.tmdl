@@ -1,0 +1,9 @@
+model Model
+	culture: en-NZ
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-NZ
+
+ref table 'Team Performance'
+ref table 'Monthly Operations'
+ref table 'Billing Monthly'
+ref table 'Billing Drivers'

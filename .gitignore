@@ -1,0 +1,28 @@
+# Generated source data
+data/raw/*.csv
+data/processed/*.csv
+
+# Local database and Power BI cache files
+*.bak
+*.mdf
+*.ldf
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+tmp/
+*.inspect.ndjson
+outputs/excel/*-inspection.txt
+outputs/power_bi/pbir-pages.json
+outputs/power_bi/pbir-visuals.json
+outputs/power_bi/pbir-themes.json
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,11 @@
+check_name,status,observed_value,expected_value
+source_row_counts,PASS,1200/60000/258750/334721,1200/60000/258750/334721
+source_primary_keys,PASS,all unique,all unique
+source_join_integrity,PASS,0,0
+fact_case_grain,PASS,60000 rows / 60000 distinct,60000 rows / 60000 distinct
+binary_metrics_bounded,PASS,0,0
+monthly_backlog_reconciliation,PASS,0,0
+team_output_recalculation,PASS,0,0
+priority_team_signal,PASS,Billing Operations / 173 overdue,Billing Operations / 173 overdue
+priority_case_type_signal,PASS,Payment Verification / 172 overdue,Payment Verification / 172 overdue
+sql_portfolio_coverage,PASS,all present,"JOIN, CTE, window functions, star schema"

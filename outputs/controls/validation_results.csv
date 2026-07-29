@@ -1,0 +1,13 @@
+check_name,status,observed_value
+customer_primary_key,PASS,1200
+team_primary_key,PASS,4
+sla_policy_primary_key,PASS,24
+case_primary_key,PASS,60000
+interaction_primary_key,PASS,258750
+state_history_primary_key,PASS,334721
+case_customer_join,PASS,0
+interaction_case_join,PASS,0
+history_case_join,PASS,0
+fact_case_grain,PASS,60000
+rates_bounded,PASS,0
+backlog_reconciliation,PASS,0

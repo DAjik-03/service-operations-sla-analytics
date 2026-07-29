@@ -1,0 +1,91 @@
+table 'Billing Monthly'
+
+	/// Billing Operations month-end open backlog.
+	measure 'Billing Ending Backlog' = SUM('Billing Monthly'[Ending Backlog])
+		formatString: #,##0
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month
+
+	column 'Team ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+
+	column Team
+		dataType: string
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column 'Opening Backlog'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: opening_backlog
+
+	column 'New Cases'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: new_cases
+
+	column 'Resolved Cases'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: resolved_cases
+
+	column 'Ending Backlog'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ending_backlog
+
+	column 'Backlog Change'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: backlog_change
+
+	column 'Response SLA Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: response_sla_compliance
+
+	column 'Resolution SLA Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: resolution_sla_compliance
+
+	column 'Reopen Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: reopen_rate
+
+	column 'Handoff Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: handoff_rate
+
+	column 'Resolved Exposure NZD'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: resolved_credit_exposure_nzd
+
+	column 'Median Active Resolution Hours'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: median_active_resolution_hours
+
+	column 'P90 Active Resolution Hours'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: p90_active_resolution_hours
+
+	partition 'Billing Monthly' = m
+		mode: import
+		source =
+			let
+				EmbeddedCsv = Binary.FromText("bW9udGgsdGVhbV9pZCx0ZWFtX25hbWUsb3BlbmluZ19iYWNrbG9nLG5ld19jYXNlcyxyZXNvbHZlZF9jYXNlcyxlbmRpbmdfYmFja2xvZyxiYWNrbG9nX2NoYW5nZSxyZXNwb25zZV9zbGFfY29tcGxpYW5jZSxyZXNvbHV0aW9uX3NsYV9jb21wbGlhbmNlLHJlb3Blbl9yYXRlLGhhbmRvZmZfcmF0ZSxyZXNvbHZlZF9jcmVkaXRfZXhwb3N1cmVfbnpkLG1lZGlhbl9hY3RpdmVfcmVzb2x1dGlvbl9ob3VycyxwOTBfYWN0aXZlX3Jlc29sdXRpb25faG91cnMKMjAyNS0wMSwyLEJpbGxpbmcgT3BlcmF0aW9ucywwLDgyOSw3ODgsNDEsNDEsMC45NzM0NjIwMDI0MTI1NDUyLDAuOTU5MzkwODYyOTQ0MTYyNCwwLjA2OTk2MzgxMTgyMTQ3MTY2LDAuMTU5MjI3OTg1NTI0NzI4NTgsMTM3MDAsMTcuNzU4MzMzMzMzMzMzMzMzLDM5LjUxMDAwMDAwMDAwMDAwNQoyMDI1LTAyLDIsQmlsbGluZyBPcGVyYXRpb25zLDQxLDc5OSw3ODcsNTMsMTIsMC45Njc0NTkzMjQxNTUxOTQsMC45NzA3NzUwOTUyOTg2MDIzLDAuMDQ3NTU5NDQ5MzExNjM5NTUsMC4xNjM5NTQ5NDM2Nzk1OTk1LDEwMzc1LDE3LjY1LDM5LjI4MzMzMzMzMzMzMzMzCjIwMjUtMDMsMixCaWxsaW5nIE9wZXJhdGlvbnMsNTMsOTU4LDk3MiwzOSwtMTQsMC45NzM5MDM5NjY1OTcwNzcyLDAuOTUyNjc0ODk3MTE5MzQxNiwwLjA2NjgwNTg0NTUxMTQ4MjI1LDAuMTYwNzUxNTY1NzYyMDA0MTcsMTc2MDAsMTcuNjA4MzMzMzMzMzMzMzM0LDQxLjQ1NjY2NjY2NjY2NjY2CjIwMjUtMDQsMixCaWxsaW5nIE9wZXJhdGlvbnMsMzksOTYwLDk1OSw0MCwxLDAuOTczOTU4MzMzMzMzMzMzNCwwLjk2NzY3NDY2MTEwNTMxODEsMC4wNDU4MzMzMzMzMzMzMzMzMywwLjE2NjY2NjY2NjY2NjY2NjY2LDEwNTUwLDE3LjUxNjY2NjY2NjY2NjY2NiwzOS43NjAwMDAwMDAwMDAwMDUKMjAyNS0wNSwyLEJpbGxpbmcgT3BlcmF0aW9ucyw0MCw5NjcsOTg3LDIwLC0yMCwwLjk3NTE4MDk3MjA3ODU5MzYsMC45NjM1MjU4MzU4NjYyNjE0LDAuMDQ5NjM4MDU1ODQyODEyODIsMC4xNTkyNTU0MjkxNjIzNTc4LDEzMzc1LDE3Ljk1LDM2Ljk1MzMzMzMzMzMzMzMzCjIwMjUtMDYsMixCaWxsaW5nIE9wZXJhdGlvbnMsMjAsOTA4LDg4Niw0MiwyMiwwLjk3MzU2ODI4MTkzODMyNiwwLjk3NTE2OTMwMDIyNTczMzcsMC4wNjM4NzY2NTE5ODIzNzg4NSwwLjE3MTgwNjE2NzQwMDg4MTA2LDgzNzUsMTguNTMzMzMzMzMzMzMzMzM1LDQzLjEwODMzMzMzMzMzMzMzNAoyMDI1LTA3LDIsQmlsbGluZyBPcGVyYXRpb25zLDQyLDgxOSw4MTksNDIsMCwwLjk1ODQ4NTk1ODQ4NTk1ODUsMC45NjMzNjk5NjMzNjk5NjM0LDAuMDY3MTU1MDY3MTU1MDY3MTUsMC4xNjIzOTMxNjIzOTMxNjI0LDExNzUwLDE3LjMsMzguNzQzMzMzMzMzMzMzMzQKMjAyNS0wOCwyLEJpbGxpbmcgT3BlcmF0aW9ucyw0Miw4MzQsODUxLDI1LC0xNywwLjk3MjQyMjA2MjM1MDExOTksMC45Njk0NDc3MDg1NzgxNDMzLDAuMDU3NTUzOTU2ODM0NTMyMzgsMC4xNDM4ODQ4OTIwODYzMzA5Myw5ODAwLDE4LjU1LDM3LjgKMjAyNS0wOSwyLEJpbGxpbmcgT3BlcmF0aW9ucywyNSw3OTQsNzkyLDI3LDIsMC45NjcyNTQ0MDgwNjA0NTM0LDAuOTY5Njk2OTY5Njk2OTY5NywwLjA1NzkzNDUwODgxNjEyMDkxLDAuMTU3NDMwNzMwNDc4NTg5NCw5NDI1LDE4LjA4MzMzMzMzMzMzMzMzMiw0MC41MDY2NjY2NjY2NjY2NgoyMDI1LTEwLDIsQmlsbGluZyBPcGVyYXRpb25zLDI3LDg3MSw4MzgsNjAsMzMsMC45NzU4ODk3ODE4NTk5MzExLDAuOTY2NTg3MTEyMTcxODM3NywwLjA2NzczODIzMTkxNzMzNjQsMC4xNTYxNDIzNjUwOTc1ODg5NywxMTc1MCwxNy44NzUsMzcuNDE4MzMzMzMzMzMzMzQKMjAyNS0xMSwyLEJpbGxpbmcgT3BlcmF0aW9ucyw2MCw3ODEsODEwLDMxLC0yOSwwLjk3ODIzMzAzNDU3MTA2MjcsMC45NjY2NjY2NjY2NjY2NjY3LDAuMDU3NjE4NDM3OTAwMTI4MDQsMC4xNjM4OTI0NDU1ODI1ODY0MiwxMDA3NSwxNy43ODMzMzMzMzMzMzMzMzUsMzguMzM1CjIwMjUtMTIsMixCaWxsaW5nIE9wZXJhdGlvbnMsMzEsOTE5LDkwNiw0NCwxMywwLjk2MDgyNjk4NTg1NDE4OTQsMC45NDcwMTk4Njc1NDk2Njg4LDAuMDY1Mjg4MzU2OTA5Njg0NDQsMC4xNDQ3MjI1MjQ0ODMxMzM4MywxODkwMCwxNy44LDQyLjU3NQoyMDI2LTAxLDIsQmlsbGluZyBPcGVyYXRpb25zLDQ0LDEwMDUsMTAxMywzNiwtOCwwLjk2NzE2NDE3OTEwNDQ3NzYsMC45NTQ1OTAzMjU3NjUwNTQzLDAuMDU4NzA2NDY3NjYxNjkxNTQsMC4xNTgyMDg5NTUyMjM4ODA2LDE1MzI1LDE5LjI2NjY2NjY2NjY2NjY2Niw0Mi4yODMzMzMzMzMzMzMzNDYKMjAyNi0wMiwyLEJpbGxpbmcgT3BlcmF0aW9ucywzNiwxMTEzLDkxNywyMzIsMTk2LDAuODk5MzcxMDY5MTgyMzksMC44MDE1MjY3MTc1NTcyNTE5LDAuMTMzODcyNDE2ODkxMjg0ODIsMC4xNTYzMzQyMzE4MDU5Mjk5MiwzNzg3NSwzMS44LDEwMy41MTY2NjY2NjY2NjY2NwoyMDI2LTAzLDIsQmlsbGluZyBPcGVyYXRpb25zLDIzMiwxMjcxLDEyMzEsMjcyLDQwLDAuOTAwMDc4Njc4MjA2MTM2OSwwLjcxOTc0MDA0ODc0MDg2MTEsMC4xNDM5ODExMTcyMzA1MjcxNCwwLjE2NjAxMTAxNDk0ODg1OTE3LDU4Nzc1LDM5LjExNjY2NjY2NjY2NjY3LDIwOC44NjY2NjY2NjY2NjY2NwoyMDI2LTA0LDIsQmlsbGluZyBPcGVyYXRpb25zLDI3MiwxMjQ5LDEyNDAsMjgxLDksMC45MTU5MzI3NDYxOTY5NTc1LDAuNjk2Nzc0MTkzNTQ4Mzg3MSwwLjE0MjUxNDAxMTIwODk2NzE3LDAuMTY0OTMxOTQ1NTU2NDQ1MTYsNjIwNTAsMzkuMDU4MzMzMzMzMzMzMzMsNTU3LjU4ODMzMzMzMzMzNDUKMjAyNi0wNSwyLEJpbGxpbmcgT3BlcmF0aW9ucywyODEsMTIyOSwxMjY2LDI0NCwtMzcsMC44OTgyOTEyOTM3MzQ3NDM3LDAuNzA0NTgxMzU4NjA5Nzk0NywwLjEyNjExODc5NTc2ODkxNzgyLDAuMTUyOTY5ODk0MjIyOTQ1NSw2MzU3NSw0MC40MzMzMzMzMzMzMzMzMyw0ODQuNzA4MzMzMzMzMzMzMwoyMDI2LTA2LDIsQmlsbGluZyBPcGVyYXRpb25zLDI0NCwxMjA4LDExOTAsMjYyLDE4LDAuOTE3MjE4NTQzMDQ2MzU3NiwwLjcwOTI0MzY5NzQ3ODk5MTYsMC4xMzgyNDUwMzMxMTI1ODI4LDAuMTU4OTQwMzk3MzUwOTkzMzgsNTM0NTAsNDAuODI1LDQ3MS43MjUwMDAwMDAwMDEzCg==", BinaryEncoding.Base64),
+				ParsedCsv = Csv.Document(EmbeddedCsv, [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				PromotedHeaders = Table.PromoteHeaders(ParsedCsv, [PromoteAllScalars=true]),
+				TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"month", type text},{"team_id", Int64.Type},{"team_name", type text},{"opening_backlog", Int64.Type},{"new_cases", Int64.Type},{"resolved_cases", Int64.Type},{"ending_backlog", Int64.Type},{"backlog_change", Int64.Type},{"response_sla_compliance", type number},{"resolution_sla_compliance", type number},{"reopen_rate", type number},{"handoff_rate", type number},{"resolved_credit_exposure_nzd", Int64.Type},{"median_active_resolution_hours", type number},{"p90_active_resolution_hours", type number}}, "en-NZ")
+			in
+				TypedColumns

@@ -1,0 +1,5 @@
+team_id,team_code,team_name,service_scope,reference_fte
+1,CC,Customer Care,General enquiries and account access,26
+2,BILL,Billing Operations,"Billing, payments, and verification",14
+3,TECH,Technical Resolution,Technical incidents and integrations,22
+4,ONB,Customer Onboarding,Setup and data migration,12

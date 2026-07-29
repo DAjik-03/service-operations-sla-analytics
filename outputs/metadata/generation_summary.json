@@ -1,0 +1,24 @@
+{
+  "dataset_type": "synthetic",
+  "seed": 20260730,
+  "as_of": "2026-06-30T23:59:59",
+  "source_rows": {
+    "customers": 1200,
+    "teams": 4,
+    "sla_targets": 24,
+    "cases": 60000,
+    "interactions": 258750,
+    "case_state_history": 334721
+  },
+  "primary_decision_signal": {
+    "priority_team": "Billing Operations",
+    "priority_case_type": "Payment Verification",
+    "commercial_exposure_nzd": 200450,
+    "overdue_backlog": 173
+  },
+  "validation": {
+    "checks": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}

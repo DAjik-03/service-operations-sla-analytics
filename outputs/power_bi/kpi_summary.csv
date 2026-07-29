@@ -1,0 +1,8 @@
+metric,value,unit,scope
+Response SLA compliance,0.9459001782531195,rate,Cases opened Apr-Jun 2026
+Resolution SLA compliance,0.7914143213395084,rate,Cases closed Apr-Jun 2026
+Open backlog,417.0,count,As at 2026-06-30 23:59 NZST
+Overdue backlog,195.0,count,Open cases beyond active resolution target
+P90 active resolution time,123.28333333333333,hours,Cases closed Apr-Jun 2026
+Reopen rate,0.08404634581105169,rate,Cases opened Apr-Jun 2026
+Commercial SLA exposure,492000.0,NZD,"Resolved and open overdue cases, Apr-Jun 2026/current"

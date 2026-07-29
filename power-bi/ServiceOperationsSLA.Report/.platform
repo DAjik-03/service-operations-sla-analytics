@@ -1,0 +1,13 @@
+{
+  "version": "2.0",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "config": {
+    "version": "2.0",
+    "logicalId": "4a1f9b0e-4bd1-4bb5-95f8-9fdbaebfc782"
+  },
+  "metadata": {
+    "type": "Report",
+    "displayName": "Service Operations SLA Analytics",
+    "description": "Two-page portfolio report for service operations, backlog and SLA decision support."
+  }
+}
